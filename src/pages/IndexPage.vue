@@ -5,7 +5,7 @@
       <div class="text-caption text-grey-7">Este es el resumen de tu cuenta</div>
     </div>
 
-    <q-card v-if="!isAdminUser" flat bordered class="dashboard-summary">
+    <q-card flat bordered class="dashboard-summary">
       <q-card-section v-if="loading">
         <q-skeleton type="text" width="40%" />
         <q-skeleton type="text" class="text-h5" width="60%" />
@@ -15,28 +15,29 @@
       <q-card-section v-else-if="failed" class="row items-center no-wrap">
         <q-icon name="cloud_off" size="32px" color="grey-6" class="q-mr-md" />
         <div class="col">No pudimos cargar tus boletas.</div>
-        <q-btn flat color="primary" label="Reintentar" @click="loadPending" />
+        <q-btn flat color="primary" label="Reintentar" @click="load" />
       </q-card-section>
 
-      <q-card-section v-else-if="summary.count" class="row items-center q-gutter-y-md">
-        <q-icon name="receipt_long" size="40px" color="orange-8" class="q-mr-md" />
+      <q-card-section v-else-if="card" class="row items-center q-gutter-y-md">
+        <q-icon
+          :name="card.icon"
+          size="40px"
+          :color="card.color"
+          class="q-mr-md"
+        />
         <div class="col summary-text">
-          <div class="text-caption text-grey-7">
-            {{ pendingLabel }}
-          </div>
-          <div class="text-h5 text-weight-bold">
-            {{ formatMoney(summary.total) }}
-          </div>
-          <div v-if="summary.inValidation" class="text-caption text-orange-9">
-            {{ validationLabel }}
+          <div class="text-caption text-grey-7">{{ card.title }}</div>
+          <div class="text-h5 text-weight-bold">{{ card.amount }}</div>
+          <div v-if="card.note" class="text-caption text-orange-9">
+            {{ card.note }}
           </div>
         </div>
         <q-btn
           color="primary"
           no-caps
-          icon="payments"
-          label="Ver boletas"
-          to="/boletas"
+          :icon="card.buttonIcon"
+          :label="card.button"
+          :to="card.route"
         />
       </q-card-section>
 
@@ -44,28 +45,10 @@
         <q-icon name="check_circle" size="40px" color="green-7" class="q-mr-md" />
         <div class="col">
           <div class="text-subtitle1 text-weight-medium">Estás al día</div>
-          <div class="text-caption text-grey-7">No tienes boletas pendientes.</div>
+          <div class="text-caption text-grey-7">{{ upToDateText }}</div>
         </div>
       </q-card-section>
     </q-card>
-
-    <div class="text-subtitle2 text-grey-7 q-mt-lg q-mb-sm q-pl-sm">
-      Accesos rápidos
-    </div>
-    <div class="row q-col-gutter-md">
-      <div v-for="link in quickLinks" :key="link.route" class="col-6 col-sm-4 col-md-3">
-        <q-btn
-          :to="link.route"
-          :icon="link.icon"
-          :label="link.label"
-          stack
-          no-caps
-          outline
-          color="primary"
-          class="full-width dashboard-link"
-        />
-      </div>
-    </div>
   </div>
 </template>
 
@@ -75,7 +58,15 @@ import { useUserStore } from "src/stores/user";
 import { serviceHttp } from "src/utils/serviceHttp";
 import { formatMoney } from "src/utils/format";
 import { isAdmin } from "src/utils/roles";
-import { getGreeting, summarizePending, getQuickLinks } from "src/utils/dashboard";
+import {
+  getGreeting,
+  summarizePending,
+  summarizeAllPending,
+} from "src/utils/dashboard";
+
+function plural(count, one, many) {
+  return count === 1 ? `1 ${one}` : `${count} ${many}`;
+}
 
 export default defineComponent({
   name: "IndexPage",
@@ -87,6 +78,7 @@ export default defineComponent({
       loading: false,
       failed: false,
       summary: summarizePending([]),
+      allPending: summarizeAllPending(null),
     };
   },
   computed: {
@@ -96,33 +88,66 @@ export default defineComponent({
     greeting() {
       return getGreeting(this.userStore.user);
     },
-    quickLinks() {
-      return getQuickLinks(this.userStore.rols);
+    upToDateText() {
+      return this.isAdminUser
+        ? "Nadie tiene boletas pendientes."
+        : "No tienes boletas pendientes.";
     },
-    pendingLabel() {
-      const count = this.summary.count;
-      return count === 1 ? "1 boleta pendiente" : `${count} boletas pendientes`;
-    },
-    validationLabel() {
-      const count = this.summary.inValidation;
-      return count === 1
-        ? "1 pago en validación"
-        : `${count} pagos en validación`;
+    // Null when there is nothing pending: the card then says "Estás al día"
+    card() {
+      if (this.isAdminUser) return this.adminCard();
+      return this.clientCard();
     },
   },
   created() {
-    if (!this.isAdminUser) this.loadPending();
+    this.load();
   },
   methods: {
-    formatMoney,
-    async loadPending() {
+    clientCard() {
+      const { count, total, inValidation } = this.summary;
+      if (!count) return null;
+
+      return {
+        icon: "receipt_long",
+        color: "orange-8",
+        title: plural(count, "boleta pendiente", "boletas pendientes"),
+        amount: formatMoney(total),
+        note: inValidation
+          ? plural(inValidation, "pago en validación", "pagos en validación")
+          : "",
+        button: "Ver boletas",
+        buttonIcon: "payments",
+        route: "/boletas",
+      };
+    },
+    adminCard() {
+      const { users, count, total } = this.allPending;
+      if (!count) return null;
+
+      return {
+        icon: "request_quote",
+        color: "orange-8",
+        title: `${plural(count, "boleta pendiente", "boletas pendientes")} de ${plural(users, "usuario", "usuarios")}`,
+        amount: formatMoney(total),
+        note: "",
+        button: "Ver pendientes",
+        buttonIcon: "history",
+        route: "/users-pendientes",
+      };
+    },
+    async load() {
       this.loading = true;
       this.failed = false;
 
       try {
-        const { data } = await serviceHttp.get("/getBoleta?bEstado=Pending");
-        // "No se encontraron boletas" comes as ok:false with an empty list
-        this.summary = summarizePending(data?.data);
+        if (this.isAdminUser) {
+          const { data } = await serviceHttp.get("/getAllPendingBoletas");
+          this.allPending = summarizeAllPending(data);
+        } else {
+          const { data } = await serviceHttp.get("/getBoleta?bEstado=Pending");
+          // "No se encontraron boletas" comes as ok:false with an empty list
+          this.summary = summarizePending(data?.data);
+        }
       } catch (error) {
         console.error(error);
         this.failed = true;
@@ -146,9 +171,5 @@ export default defineComponent({
 // The button moves under the amount when the screen is too narrow
 .summary-text {
   min-width: 140px;
-}
-
-.dashboard-link {
-  min-height: 88px;
 }
 </style>

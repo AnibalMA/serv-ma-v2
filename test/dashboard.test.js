@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   getGreeting,
   summarizePending,
-  getQuickLinks,
+  summarizeAllPending,
 } from "src/utils/dashboard";
 
 describe("getGreeting", () => {
@@ -62,22 +62,27 @@ describe("summarizePending", () => {
   });
 });
 
-describe("getQuickLinks", () => {
-  const menu = [
-    { icon: "dashboard", label: "Dashboard", route: "/dashboard" },
-    { icon: "file_copy", label: "Boletas", route: "/boletas" },
-    { icon: "person", label: "Mi perfil", route: "/perfil" },
-    { icon: "power_settings_new", label: "Cerrar sesión" },
-  ];
-
-  it("keeps the menu pages and drops the dashboard and the logout", () => {
-    expect(getQuickLinks(menu).map((link) => link.label)).toEqual([
-      "Boletas",
-      "Mi perfil",
-    ]);
+describe("summarizeAllPending", () => {
+  it("is all zeros without data", () => {
+    const empty = { users: 0, count: 0, total: 0 };
+    expect(summarizeAllPending(undefined)).toEqual(empty);
+    expect(summarizeAllPending({ data_agrupada: { usuarios: [] } })).toEqual(empty);
   });
 
-  it("is empty without a menu", () => {
-    expect(getQuickLinks(undefined)).toEqual([]);
+  it("adds the users, their boletas and what they owe", () => {
+    const response = {
+      data_agrupada: {
+        usuarios: [
+          { cantidad_boletas: 2, total_pendiente: "45.40" },
+          { cantidad_boletas: 1, total_pendiente: "10.10" },
+        ],
+      },
+    };
+
+    expect(summarizeAllPending(response)).toEqual({
+      users: 2,
+      count: 3,
+      total: 55.5,
+    });
   });
 });

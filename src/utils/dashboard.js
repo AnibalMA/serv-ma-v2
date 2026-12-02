@@ -22,10 +22,14 @@ export function summarizePending(boletas) {
   };
 }
 
-// The pages of the side menu, as big buttons (the dashboard itself and the
-// logout entry are not shortcuts)
-export function getQuickLinks(menu) {
-  return (menu || []).filter(
-    (item) => item.route && item.route !== "/dashboard"
-  );
+// What all the users owe, from the admin list of pending boletas
+export function summarizeAllPending(response) {
+  const users = response?.data_agrupada?.usuarios || [];
+  const total = users.reduce((sum, user) => sum + Number(user.total_pendiente || 0), 0);
+
+  return {
+    users: users.length,
+    count: users.reduce((sum, user) => sum + Number(user.cantidad_boletas || 0), 0),
+    total: Math.round(total * 100) / 100,
+  };
 }
