@@ -66,16 +66,18 @@ describe("summarizeAllPending", () => {
   it("is all zeros without data", () => {
     const empty = { users: 0, count: 0, total: 0 };
     expect(summarizeAllPending(undefined)).toEqual(empty);
+    expect(summarizeAllPending({ data_agrupada: { usuarios: {} } })).toEqual(empty);
     expect(summarizeAllPending({ data_agrupada: { usuarios: [] } })).toEqual(empty);
   });
 
+  // The backend sends the users as an object keyed by user code, not as a list
   it("adds the users, their boletas and what they owe", () => {
     const response = {
       data_agrupada: {
-        usuarios: [
-          { cantidad_boletas: 2, total_pendiente: "45.40" },
-          { cantidad_boletas: 1, total_pendiente: "10.10" },
-        ],
+        usuarios: {
+          U001: { cantidad_boletas: 2, total_pendiente: "45.40" },
+          U002: { cantidad_boletas: 1, total_pendiente: "10.10" },
+        },
       },
     };
 

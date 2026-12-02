@@ -24,7 +24,8 @@ export function summarizePending(boletas) {
 
 // What all the users owe, from the admin list of pending boletas
 export function summarizeAllPending(response) {
-  const users = response?.data_agrupada?.usuarios || [];
+  // The backend sends the users as an object keyed by user code
+  const users = Object.values(response?.data_agrupada?.usuarios || {});
   const total = users.reduce((sum, user) => sum + Number(user.total_pendiente || 0), 0);
 
   return {
