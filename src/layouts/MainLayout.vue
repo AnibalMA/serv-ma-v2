@@ -319,12 +319,14 @@
 
         <q-img
           class="absolute-top"
+          :class="{ 'christmas-drawer-top': isChristmas }"
           src="https://cdn.quasar.dev/img/material.png"
           style="height: 150px"
         >
           <div class="absolute-bottom bg-transparent">
             <div class="relative-position inline-block q-mb-sm">
               <user-avatar :user="loggedInUser" size="56px" />
+              <ChristmasHat v-if="isChristmas" class="avatar-hat" />
               <q-btn
                 round
                 size="sm"
@@ -629,6 +631,7 @@ import HalloweenEffects from "src/components/HalloweenEffects.vue";
 import HalloweenLogo from "src/components/HalloweenLogo.vue";
 import ChristmasEffects from "src/components/ChristmasEffects.vue";
 import ChristmasLogo from "src/components/ChristmasLogo.vue";
+import ChristmasHat from "src/components/ChristmasHat.vue";
 import UserAvatar from "src/components/UserAvatar.vue";
 export default {
   components: {
@@ -636,6 +639,7 @@ export default {
     HalloweenLogo,
     ChristmasEffects,
     ChristmasLogo,
+    ChristmasHat,
     UserAvatar,
   },
   data() {
