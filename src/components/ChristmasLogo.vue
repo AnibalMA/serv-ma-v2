@@ -43,10 +43,11 @@ $outline: #fecaca;
 // and the big login one. The laptop spans about x 40-61% and y 10-39%.
 .santa-hat {
   position: absolute;
-  // The fur brim rests on the top edge of the laptop
-  bottom: 90%;
-  left: 39%;
-  width: 18%;
+  // The fur brim rests on the top edge of the laptop; kept low and small so
+  // the tip stays inside the header (the title clips what sticks out)
+  bottom: 86%;
+  left: 40%;
+  width: 16%;
   height: auto;
   pointer-events: none;
   transform: rotate(-10deg);
