@@ -1,8 +1,7 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <!-- Efecto de nieve navideña -->
-    <!-- <ChristmasSnow /> -->
     <HalloweenEffects v-if="isHalloween" />
+    <ChristmasEffects v-if="isChristmas" />
 
     <q-page-container>
       <q-page class="flex flex-center bg-login">
@@ -89,17 +88,19 @@
         >
           <q-card-section class="text-center">
             <HalloweenLogo :active="isHalloween">
-              <q-img
-                src="/imgs/logo_serv-ma.webp"
-                srcset="/imgs/logo_serv-ma@2x.webp 2x"
-                style="height: 150px"
-                fetchpriority="high"
-                loading="eager"
-              >
-                <template v-slot:loading>
-                  <q-spinner-gears color="white" />
-                </template>
-              </q-img>
+              <ChristmasLogo :active="isChristmas">
+                <q-img
+                  src="/imgs/logo_serv-ma.webp"
+                  srcset="/imgs/logo_serv-ma@2x.webp 2x"
+                  style="height: 150px"
+                  fetchpriority="high"
+                  loading="eager"
+                >
+                  <template v-slot:loading>
+                    <q-spinner-gears color="white" />
+                  </template>
+                </q-img>
+              </ChristmasLogo>
             </HalloweenLogo>
             <div class="text-h5 text-weight-bold lbl-login">
               Inicio de sesión

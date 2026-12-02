@@ -16,6 +16,8 @@ vi.mock("src/utils/googleSignIn", () => ({
 // Vitest has no .vue plugin; the decorations are not under test here
 vi.mock("src/components/HalloweenEffects.vue", () => ({ default: {} }));
 vi.mock("src/components/HalloweenLogo.vue", () => ({ default: {} }));
+vi.mock("src/components/ChristmasEffects.vue", () => ({ default: {} }));
+vi.mock("src/components/ChristmasLogo.vue", () => ({ default: {} }));
 
 import loginPage from "src/pages/login/index";
 import methods from "src/pages/login/methods";
@@ -277,5 +279,26 @@ describe("Halloween theme", () => {
     vi.setSystemTime(new Date(2026, 10, 1));
 
     expect(loginPage.data().isHalloween).toBe(false);
+  });
+});
+
+describe("Christmas theme", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is on during December", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 10));
+
+    expect(loginPage.data().isChristmas).toBe(true);
+    expect(loginPage.data().isHalloween).toBe(false);
+  });
+
+  it("is off the rest of the year", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 0, 1));
+
+    expect(loginPage.data().isChristmas).toBe(false);
   });
 });

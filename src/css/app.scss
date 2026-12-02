@@ -167,3 +167,55 @@ body.body--dark .text-high-contrast {
     padding-top: 10px;
   }
 }
+
+/* Christmas (December only): white text on this red has 6.5:1 contrast.
+   Same 10px extra height as .halloween-header, for the Santa hat */
+.christmas-header {
+  background: #b91c1c;
+  color: #fff;
+
+  .q-toolbar__title {
+    padding-top: 10px;
+  }
+
+  /* Snow drift hanging from the bottom edge (decoration only: it covers the
+     first 10px of the page below, which has no content there) */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 12%27%3E%3Cpath d=%27M0 0H40V4Q36 11 30 4Q27 8 20 4Q14 12 8 4Q4 8 0 4Z%27 fill=%27%23fff%27 stroke=%27%2393c5fd%27 stroke-width=%271%27/%3E%3C/svg%3E")
+      repeat-x;
+    background-size: 40px 12px;
+    /* Soft shadow so the white also shows on the light page */
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+  }
+}
+
+/* Christmas: Santa hat on the drawer avatar (56px) and a snow pile on the
+   bottom edge of the drawer top section (the q-img clips what sticks out) */
+.avatar-hat {
+  position: absolute;
+  bottom: 82%;
+  left: 4px;
+  width: 36px;
+  transform: rotate(-14deg);
+  transform-origin: 50% 90%;
+}
+
+.christmas-drawer-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 12%27%3E%3Cpath d=%27M0 12V7Q4 1 8 7Q14 -1 20 7Q27 1 30 7Q36 2 40 7V12Z%27 fill=%27%23fff%27 stroke=%27%2393c5fd%27 stroke-width=%271%27/%3E%3C/svg%3E")
+    repeat-x;
+  background-size: 40px 12px;
+}
