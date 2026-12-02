@@ -1,8 +1,7 @@
 <template>
   <div>
-    <!-- Efecto de nieve navideña -->
-    <!-- <ChristmasSnow /> -->
     <HalloweenEffects v-if="isHalloween" />
+    <ChristmasEffects v-if="isChristmas" />
 
     <!-- Música navideña de fondo -->
     <!-- <audio
@@ -26,21 +25,23 @@
     >
       <q-header
         :elevated="true"
-        :class="isHalloween ? 'halloween-header' : 'bg-cyan-8'"
+        :class="headerClass"
       >
         <q-toolbar>
           <q-toolbar-title style="display: flex; align-items: center">
             <HalloweenLogo :active="isHalloween">
-              <img
-                :src="images.logoMA"
-                alt="Serv-MA"
-                style="
-                  height: 50px;
-                  width: auto;
-                  max-width: none;
-                  object-fit: contain;
-                "
-              />
+              <ChristmasLogo :active="isChristmas">
+                <img
+                  :src="images.logoMA"
+                  alt="Serv-MA"
+                  style="
+                    height: 50px;
+                    width: auto;
+                    max-width: none;
+                    object-fit: contain;
+                  "
+                />
+              </ChristmasLogo>
             </HalloweenLogo>
           </q-toolbar-title>
           <q-space />
@@ -623,17 +624,19 @@ import { Dark } from "quasar";
 import logoMA from "src/assets/logo_serv-ma.webp";
 import { io } from "socket.io-client";
 import { serviceHttp } from "src/utils/serviceHttp";
-import { isHalloweenSeason } from "src/utils/seasonalTheme";
+import { isHalloweenSeason, isChristmasSeason } from "src/utils/seasonalTheme";
 import HalloweenEffects from "src/components/HalloweenEffects.vue";
 import HalloweenLogo from "src/components/HalloweenLogo.vue";
+import ChristmasEffects from "src/components/ChristmasEffects.vue";
+import ChristmasLogo from "src/components/ChristmasLogo.vue";
 import UserAvatar from "src/components/UserAvatar.vue";
-// import ChristmasSnow from "src/components/ChristmasSnow.vue";
 export default {
   components: {
     HalloweenEffects,
     HalloweenLogo,
+    ChristmasEffects,
+    ChristmasLogo,
     UserAvatar,
-    // ChristmasSnow,
   },
   data() {
     const hiddenTemporaryRoutes = [];
@@ -666,6 +669,7 @@ export default {
       showNotifications: false,
       showNotificationsDialog: false,
       isHalloween: isHalloweenSeason(),
+      isChristmas: isChristmasSeason(),
       // Controles de música navideña - DESACTIVADO
       /* isPlaying: false,
       isMuted: false,
@@ -689,9 +693,10 @@ export default {
         this.updateUnreadCount();
       },
     },
-    // A tab left open from Oct 31 loses the Halloween look on the next page change
+    // A tab left open past the end of a season loses its look on the next page change
     $route() {
       this.isHalloween = isHalloweenSeason();
+      this.isChristmas = isChristmasSeason();
     },
   },
   methods: {
@@ -1009,10 +1014,16 @@ export default {
       // Read the store, so the name updates after editing "Mi perfil"
       return useUserStore().user || {};
     },
-    // The content fills the screen below the header. In October the header
-    // is 10px taller to fit the witch hat (see .halloween-header in app.scss)
+    headerClass() {
+      if (this.isHalloween) return "halloween-header";
+      if (this.isChristmas) return "christmas-header";
+      return "bg-cyan-8";
+    },
+    // The content fills the screen below the header. In October and December
+    // the header is 10px taller to fit the logo hat (see .halloween-header and
+    // .christmas-header in app.scss)
     contentHeight() {
-      const headerHeight = this.isHalloween ? 60 : 50;
+      const headerHeight = this.isHalloween || this.isChristmas ? 60 : 50;
       return `calc(100vh - ${headerHeight}px)`;
     },
     /* currentSong() {

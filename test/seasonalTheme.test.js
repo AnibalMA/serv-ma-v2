@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   isHalloweenSeason,
+  isChristmasSeason,
   createParticles,
   createHalloweenParticles,
+  createChristmasParticles,
 } from "src/utils/seasonalTheme";
 
 describe("isHalloweenSeason", () => {
@@ -107,5 +109,60 @@ describe("createHalloweenParticles", () => {
     const { ghosts } = createHalloweenParticles(true);
 
     expect(ghosts).toHaveLength(2);
+  });
+});
+
+describe("isChristmasSeason", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is off on the last second of November", () => {
+    expect(isChristmasSeason(new Date(2026, 10, 30, 23, 59, 59))).toBe(false);
+  });
+
+  it("turns on at midnight of December 1st", () => {
+    expect(isChristmasSeason(new Date(2026, 11, 1, 0, 0, 0))).toBe(true);
+  });
+
+  it("is on on Christmas day", () => {
+    expect(isChristmasSeason(new Date(2026, 11, 25))).toBe(true);
+  });
+
+  it("is still on the last second of December 31st", () => {
+    expect(isChristmasSeason(new Date(2026, 11, 31, 23, 59, 59))).toBe(true);
+  });
+
+  it("turns off by itself on January 1st", () => {
+    expect(isChristmasSeason(new Date(2027, 0, 1, 0, 0, 0))).toBe(false);
+  });
+
+  it("comes back every December", () => {
+    expect(isChristmasSeason(new Date(2031, 11, 15))).toBe(true);
+  });
+
+  it("uses today's date when no date is given", () => {
+    vi.useFakeTimers();
+
+    vi.setSystemTime(new Date(2026, 11, 10));
+    expect(isChristmasSeason()).toBe(true);
+
+    vi.setSystemTime(new Date(2026, 9, 10));
+    expect(isChristmasSeason()).toBe(false);
+  });
+});
+
+describe("createChristmasParticles", () => {
+  it("creates only snowflakes", () => {
+    const particles = createChristmasParticles(false);
+
+    expect(Object.keys(particles)).toEqual(["snowflakes"]);
+    expect(particles.snowflakes).toHaveLength(14);
+  });
+
+  it("creates half of them on small screens", () => {
+    const { snowflakes } = createChristmasParticles(true);
+
+    expect(snowflakes).toHaveLength(7);
   });
 });

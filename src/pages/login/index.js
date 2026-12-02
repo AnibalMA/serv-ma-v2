@@ -6,13 +6,17 @@ import { serviceHttp } from "../../utils/serviceHttp";
 import { computed } from "vue";
 import { GOOGLE_CLIENT_ID } from "src/utils/googleSignIn";
 import { TURNSTILE_SITE_KEY, removeTurnstile } from "src/utils/turnstile";
-import { isHalloweenSeason } from "src/utils/seasonalTheme";
+import { isHalloweenSeason, isChristmasSeason } from "src/utils/seasonalTheme";
 import HalloweenEffects from "src/components/HalloweenEffects.vue";
 import HalloweenLogo from "src/components/HalloweenLogo.vue";
+import ChristmasEffects from "src/components/ChristmasEffects.vue";
+import ChristmasLogo from "src/components/ChristmasLogo.vue";
 export default {
   components: {
     HalloweenEffects,
     HalloweenLogo,
+    ChristmasEffects,
+    ChristmasLogo,
   },
   data() {
     return {
@@ -21,6 +25,7 @@ export default {
       bannerDismissed: false,
       isWakingUpBackend: false,
       isHalloween: isHalloweenSeason(),
+      isChristmas: isChristmasSeason(),
     };
   },
   methods,

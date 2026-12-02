@@ -167,3 +167,14 @@ body.body--dark .text-high-contrast {
     padding-top: 10px;
   }
 }
+
+/* Christmas (December only): white text keeps 4.5:1 contrast on red and green.
+   Same 10px extra height as .halloween-header, for the Santa hat */
+.christmas-header {
+  background: linear-gradient(90deg, #991b1b 0%, #b91c1c 45%, #166534 100%);
+  color: #fff;
+
+  .q-toolbar__title {
+    padding-top: 10px;
+  }
+}

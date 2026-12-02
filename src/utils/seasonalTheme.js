@@ -1,6 +1,11 @@
-// The Halloween look turns on by itself every October (browser's local date)
+// The seasonal looks turn on by themselves (browser's local date):
+// Halloween every October and Christmas every December
 export function isHalloweenSeason(date = new Date()) {
   return date.getMonth() === 9;
+}
+
+export function isChristmasSeason(date = new Date()) {
+  return date.getMonth() === 11;
 }
 
 function between(min, max, random) {
@@ -37,6 +42,18 @@ export function createHalloweenParticles(isSmallScreen, random = Math.random) {
     ghosts: createParticles(
       amount(4),
       { size: [30, 46], duration: [14, 22] },
+      random
+    ),
+  };
+}
+
+export function createChristmasParticles(isSmallScreen, random = Math.random) {
+  const amount = (count) => (isSmallScreen ? Math.ceil(count / 2) : count);
+
+  return {
+    snowflakes: createParticles(
+      amount(14),
+      { size: [14, 30], duration: [10, 18] },
       random
     ),
   };
