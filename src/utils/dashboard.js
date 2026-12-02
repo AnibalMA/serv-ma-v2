@@ -34,3 +34,71 @@ export function summarizeAllPending(response) {
     total: Math.round(total * 100) / 100,
   };
 }
+
+// The API reports an empty invoice list with ok: false and a specific message.
+export function getInvoiceList(response) {
+  if (!Array.isArray(response?.data)) throw new Error("Invalid invoice response");
+  if (response.ok === true) {
+    const valid = response.data.every((invoice) =>
+      invoice && typeof invoice === "object" &&
+      invoice.monto_facturado != null && invoice.monto_facturado !== "" &&
+      [invoice.monto_facturado, invoice.monto_cancelado].every(
+        (amount) => amount == null || amount === "" || Number.isFinite(Number(amount))
+      )
+    );
+    if (!valid) throw new Error("Invalid invoice amount");
+    return response.data;
+  }
+  if (response.ok === false && response.sMessage === "No se encontraron boletas" && !response.data.length) return [];
+  throw new Error("Invoice request failed");
+}
+
+export function getPendingUsers(response) {
+  const users = response?.data_agrupada?.usuarios;
+  if (!users || typeof users !== "object") throw new Error("Invalid pending users response");
+  const values = Object.values(users);
+  if (response.ok === true) {
+    const valid = values.every((user) =>
+      user && typeof user === "object" &&
+      user.total_pendiente != null && user.total_pendiente !== "" &&
+      Number.isFinite(Number(user.total_pendiente)) &&
+      user.cantidad_boletas != null && user.cantidad_boletas !== "" &&
+      Number.isInteger(Number(user.cantidad_boletas)) && Number(user.cantidad_boletas) >= 0
+    );
+    if (!valid) throw new Error("Invalid pending users data");
+    return values;
+  }
+  if (response.ok === false && response.sMessage === "No se encontraron boletas pendientes" && !values.length) return [];
+  throw new Error("Pending users request failed");
+}
+
+export function getPlatformList(response) {
+  if (response?.ok !== true || !Array.isArray(response.data) ||
+    !response.data.every((platform) => platform && typeof platform === "object" && !Array.isArray(platform))) {
+    throw new Error("Invalid platform response");
+  }
+  return response.data;
+}
+
+export function getUniquePlatforms(platforms) {
+  const unique = new Map();
+  platforms.forEach((platform, index) => {
+    const key = platform.cod_plataforma || platform.IdPlataforma || platform.desc_plataforma || index;
+    if (!unique.has(key)) unique.set(key, platform);
+  });
+  return [...unique.values()];
+}
+
+export function getLatestPaid(invoices) {
+  return invoices.reduce((latest, invoice) => {
+    if (!invoice.fecha_cancelado || Number.isNaN(Date.parse(invoice.fecha_cancelado))) return latest;
+    return !latest || Date.parse(invoice.fecha_cancelado) > Date.parse(latest.fecha_cancelado) ? invoice : latest;
+  }, null);
+}
+
+export function getPaidAmount(invoice) {
+  const amount = invoice?.monto_cancelado;
+  return amount == null || amount === "" || !Number.isFinite(Number(amount))
+    ? null
+    : Number(amount);
+}

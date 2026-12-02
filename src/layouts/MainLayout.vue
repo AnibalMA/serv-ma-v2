@@ -278,7 +278,7 @@
         v-model="drawer"
         :show-if-above="true"
         :width="200"
-        :breakpoint="400"
+        :breakpoint="600"
         style="border-right: 1px solid #26a69a"
       >
         <q-scroll-area
