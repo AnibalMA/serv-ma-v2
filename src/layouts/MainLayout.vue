@@ -360,6 +360,7 @@
           </div>
         </q-scroll-area>
       </q-page-container>
+      <ChatAsistente />
     </q-layout>
 
     <!-- Controles flotantes de música navideña -->
@@ -633,6 +634,7 @@ import ChristmasEffects from "src/components/ChristmasEffects.vue";
 import ChristmasLogo from "src/components/ChristmasLogo.vue";
 import ChristmasHat from "src/components/ChristmasHat.vue";
 import UserAvatar from "src/components/UserAvatar.vue";
+import ChatAsistente from "src/components/ChatAsistente.vue";
 export default {
   components: {
     HalloweenEffects,
@@ -641,6 +643,7 @@ export default {
     ChristmasLogo,
     ChristmasHat,
     UserAvatar,
+    ChatAsistente,
   },
   data() {
     const hiddenTemporaryRoutes = [];
