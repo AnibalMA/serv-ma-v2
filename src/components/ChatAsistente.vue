@@ -5,7 +5,7 @@
       fab
       round
       color="primary"
-      icon="smart_toy"
+      :icon="iconoChat"
       class="chat-asistente__fab"
       aria-label="Abrir asistente"
       @click="abrir"
@@ -23,7 +23,7 @@
         @keydown.esc="cerrar"
       >
         <q-card-section class="chat-asistente__header row items-center no-wrap q-py-sm">
-          <q-icon name="smart_toy" size="sm" class="q-mr-sm" />
+          <q-icon :name="iconoChat" size="sm" class="q-mr-sm" />
           <div class="text-subtitle1 text-weight-medium col ellipsis">
             Asistente Serv MA
           </div>
@@ -155,6 +155,7 @@
 <script>
 import { useUserStore } from "src/stores/user";
 import { enviarMensaje, mensajeError, renderMarkdown } from "src/utils/chat";
+import { isChristmasSeason } from "src/utils/seasonalTheme";
 
 export default {
   name: "ChatAsistente",
@@ -172,6 +173,9 @@ export default {
     };
   },
   computed: {
+    iconoChat() {
+      return isChristmasSeason() ? "card_giftcard" : "chat_bubble";
+    },
     usuario() {
       return useUserStore().user;
     },
