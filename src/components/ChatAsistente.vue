@@ -174,7 +174,7 @@ export default {
   },
   computed: {
     iconoChat() {
-      return isChristmasSeason() ? "card_giftcard" : "chat_bubble";
+      return isChristmasSeason() ? "ac_unit" : "chat_bubble";
     },
     usuario() {
       return useUserStore().user;
